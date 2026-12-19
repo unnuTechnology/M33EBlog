@@ -20,7 +20,7 @@ description: 关于 Meng，以及这个用 VitePress 和 Material 3 Expressive �
     </p>
   </div>
 
-  <ProfileCard :show-socials="false" />
+  <ProfileCard :show-socials="false" :show-status="false" />
 </div>
 
 <SocialLinks />
