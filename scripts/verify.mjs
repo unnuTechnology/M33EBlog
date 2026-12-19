@@ -262,40 +262,52 @@ check(
     existsSync(join(root, ".vitepress/theme/components/ReadingProgress.vue")),
 );
 check(
-  "a bottom-right m3e-fab returns to the top",
+  "a wavy-ring IconButton returns to the top",
   home.includes("m3e-back-to-top") &&
     home.includes("arrow_upward") &&
+    home.includes("m3e-circular-progress-indicator") &&
     cssSource.includes("position: fixed") &&
     existsSync(join(root, ".vitepress/theme/components/BackToTop.vue")),
 );
 check(
-  "the back-to-top FAB uses the smaller small size",
+  "the back-to-top button is an M3E icon button with a wavy progress ring",
   readFileSync(
     join(root, ".vitepress/theme/components/BackToTop.vue"),
     "utf8",
-  ).includes('size="small"'),
+  ).includes("<m3e-icon-button") &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/BackToTop.vue"),
+      "utf8",
+    ).includes('variant="wavy"'),
 );
 const linkPreviewSource = readFileSync(
   join(root, ".vitepress/theme/components/LinkPreview.vue"),
   "utf8",
 );
 check(
-  "the social preview image uses the M3E skeleton loading animation with coordinated corners",
-  linkPreviewSource.includes("<m3e-skeleton") &&
-    linkPreviewSource.includes('animation="wave"') &&
-    linkPreviewSource.includes('shape="rounded"') &&
-    linkPreviewSource.includes(':loaded="imageLoaded"') &&
-    linkPreviewSource.includes("--m3e-skeleton-rounded-shape") &&
+  "the social preview image uses the M3E loading indicator while it loads",
+  linkPreviewSource.includes("<m3e-loading-indicator") &&
+    linkPreviewSource.includes('variant="contained"') &&
+    linkPreviewSource.includes('v-if="!imageLoaded"') &&
+    linkPreviewSource.includes("--m3e-loading-indicator-container-shape") &&
     linkPreviewSource.includes("--m3e-card-shape") &&
     linkPreviewSource.includes(
       "--m3e-link-preview-shape: var(--md-sys-shape-corner-large)",
     ) &&
-    linkPreviewSource.includes(
-      "--m3e-skeleton-rounded-shape: var(--m3e-link-preview-shape)",
-    ) &&
     readFileSync(join(root, ".vitepress/theme/index.ts"), "utf8").includes(
-      "@m3e/web/skeleton",
+      "@m3e/web/loading-indicator",
     ),
+);
+check(
+  "touch taps on preview links open the card without navigating",
+  linkPreviewSource.includes("(hover: none), (pointer: coarse)") &&
+    linkPreviewSource.includes("preventDefault") &&
+    linkPreviewSource.includes("touchOpened"),
+);
+check(
+  "the preview card's URL and go button share a bottom edge",
+  /align-items:\s*flex-end/.test(linkPreviewSource) &&
+    linkPreviewSource.includes("m3e-link-preview__url"),
 );
 check(
   "smooth anchor scrolling pins the clicked outline entry until the glide settles",
@@ -306,9 +318,18 @@ check(
     ),
 );
 check(
-  "the reading progress eases toward the scroll target",
-  cssSource.includes("requestAnimationFrame(tick)") &&
-    cssSource.includes("displayed += delta"),
+  "reading progress is shared and eases toward the scroll target",
+  existsSync(
+    join(root, ".vitepress/theme/composables/useReadingProgress.ts"),
+  ) &&
+    readFileSync(
+      join(root, ".vitepress/theme/composables/useReadingProgress.ts"),
+      "utf8",
+    ).includes("requestAnimationFrame(tick)") &&
+    readFileSync(
+      join(root, ".vitepress/theme/composables/useReadingProgress.ts"),
+      "utf8",
+    ).includes("displayed += delta"),
 );
 
 check(
@@ -460,6 +481,171 @@ check(
   fontFaces.some((face) => face.includes("Maple Mono CN")) &&
     cssSource.includes('"Maple Mono CN"') &&
     packageJson.dependencies?.["@automann/maple-mono-cn"] === "7.9.2",
+);
+
+check(
+  "the monospace face enables the requested variation features by default",
+  [
+    "calt",
+    "zero",
+    "cv01",
+    "cv02",
+    "cv03",
+    "cv05",
+    "cv08",
+    "cv09",
+    "cv63",
+    "cv64",
+    "cv65",
+    "cv66",
+    "ss03",
+    "ss07",
+    "ss08",
+  ].every((feature) => cssSource.includes(`"${feature}"`)),
+);
+
+check(
+  "GFM checkboxes are replaced with the M3E checkbox component",
+  readFileSync(
+    join(root, ".vitepress/plugins/md-components.ts"),
+    "utf8",
+  ).includes("m3e-checkbox") &&
+    readFileSync(join(root, ".vitepress/theme/index.ts"), "utf8").includes(
+      "@m3e/web/checkbox",
+    ),
+);
+
+check(
+  "GitHub alerts and containers are replaced with the M3E callout component",
+  readFileSync(
+    join(root, ".vitepress/plugins/md-components.ts"),
+    "utf8",
+  ).includes("m3e-callout") &&
+    readFileSync(join(root, ".vitepress/theme/index.ts"), "utf8").includes(
+      "@m3e/web/callout",
+    ),
+);
+
+check(
+  "the home has a cover-image carousel built from the M3E carousel",
+  home.includes("m3e-carousel") &&
+    home.includes("home-carousel") &&
+    existsSync(join(root, ".vitepress/theme/components/HomeCarousel.vue")) &&
+    readFileSync(join(root, ".vitepress/theme/index.ts"), "utf8").includes(
+      "@m3e/web/carousel",
+    ),
+);
+
+check(
+  "the blog pagination is upgraded to the M3E paginator",
+  existsSync(join(root, ".vitepress/theme/components/BlogPaginator.vue")) &&
+    blog.includes("vp-blog-pagination") &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/BlogPaginator.vue"),
+      "utf8",
+    ).includes("m3e-paginator"),
+);
+
+check(
+  "the blog browse panel gets spring animations",
+  existsSync(
+    join(root, ".vitepress/theme/components/BlogBrowseAnimations.vue"),
+  ) &&
+    cssSource.includes("m3e-blog-tab-mask") &&
+    cssSource.includes("m3e-is-open"),
+);
+
+check(
+  "blog cards keep natural banner ratios in a masonry list",
+  cssSource.includes("column-count: 3") &&
+    cssSource.includes("aspect-ratio: auto") &&
+    cssSource.includes("break-inside: avoid"),
+);
+
+check(
+  "blog cards default to at most ten posts per page",
+  readFileSync(join(root, ".vitepress/config.ts"), "utf8").includes(
+    "pageSize: 10",
+  ) &&
+    readFileSync(join(root, "docs/blog/index.md"), "utf8").includes(
+      "pageSize: 10",
+    ),
+);
+
+check(
+  "internal page transitions show the M3E loading indicator",
+  existsSync(
+    join(root, ".vitepress/theme/components/PageLoadingIndicator.vue"),
+  ) &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/PageLoadingIndicator.vue"),
+      "utf8",
+    ).includes("onBeforeRouteChange") &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/PageLoadingIndicator.vue"),
+      "utf8",
+    ).includes("<m3e-loading-indicator"),
+);
+
+check(
+  "Giscus is wired with a generated theme",
+  existsSync(join(root, ".vitepress/theme/components/Giscus.vue")) &&
+    existsSync(join(root, "docs/public/giscus-theme.css")) &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/Giscus.vue"),
+      "utf8",
+    ).includes("giscus.app/client.js") &&
+    readFileSync(join(root, ".vitepress/config.ts"), "utf8").includes(
+      "giscus:",
+    ),
+);
+
+check(
+  "the theme generator also produces Giscus colors",
+  readFileSync(
+    join(root, "scripts/generate-fallback-theme.mjs"),
+    "utf8",
+  ).includes("giscus-theme.css") &&
+    packageJson.scripts?.theme === "tsx scripts/generate-fallback-theme.mjs",
+);
+
+check(
+  "the licence card uses Creative Commons icons and tighter spacing",
+  existsSync(join(root, ".vitepress/theme/components/LicenseCard.vue")) &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/LicenseCard.vue"),
+      "utf8",
+    ).includes("/licenses/") &&
+    cssSource.includes(".license-card__inner") &&
+    existsSync(join(root, "docs/public/licenses/cc.svg")),
+);
+
+check(
+  "hero and about backgrounds are randomised per render",
+  readFileSync(
+    join(root, ".vitepress/theme/components/ExpressiveShapeField.vue"),
+    "utf8",
+  ).includes("Math.random"),
+);
+
+check(
+  "header and footer brands are plain hyperlinks",
+  readFileSync(
+    join(root, ".vitepress/theme/components/M3ENavBar.vue"),
+    "utf8",
+  ).includes('slot="leading"') &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/M3ENavBar.vue"),
+      "utf8",
+    ).includes("<a") &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/SiteFooter.vue"),
+      "utf8",
+    ).includes("<a") &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/SiteFooter.vue"),
+      "utf8",
+    ).includes("site-footer__logo"),
 );
 
 if (failed > 0) {
