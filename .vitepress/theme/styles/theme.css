@@ -13,6 +13,15 @@ html.dark {
     "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
     "Liberation Mono", monospace;
 
+  /* Maple Mono CN variation features enabled by default for all monospace
+     text. The same list is applied via font-variation-settings and
+     font-feature-settings so both variable-font and static-font builds pick
+     up the OpenType features. */
+  --m3e-mono-font-variation-settings:
+    "calt" 1, "zero" 1, "cv01" 1, "cv02" 1, "cv03" 1, "cv05" 1, "cv08" 1,
+    "cv09" 1, "cv63" 1, "cv64" 1, "cv65" 1, "cv66" 1, "ss03" 1, "ss07" 1,
+    "ss08" 1;
+
   /* Surfaces & text ------------------------------------------------------ */
   --vp-c-bg: var(--md-sys-color-surface);
   --vp-c-bg-alt: var(--md-sys-color-surface-container-low);
@@ -699,11 +708,12 @@ body > .VPLocalSearchBox .excerpt mark {
   color: var(--md-sys-color-primary);
 }
 
-.vp-doc input[type="checkbox"] {
-  accent-color: var(--md-sys-color-primary);
+.vp-doc m3e-checkbox {
+  align-self: center;
   inline-size: 1em;
   block-size: 1em;
   margin-inline-end: 8px;
+  vertical-align: middle;
 }
 
 /* GFM tables */
@@ -789,6 +799,20 @@ body > .VPLocalSearchBox .excerpt mark {
   background: var(--vp-code-line-highlight-color);
 }
 
+/* Monospace: turn on Maple Mono CN's opt-in variation features everywhere the
+   monospace face is used — inline and block code, kbd, samp and the
+   `--vp-font-family-mono` usages (e.g. the RSS field in the subscribe
+   dialog). Both properties are set so the features apply whether the font
+   is served as a variable or a static instance. */
+code,
+pre,
+kbd,
+samp,
+.vp-blog-subscribe__address {
+  font-variation-settings: var(--m3e-mono-font-variation-settings);
+  font-feature-settings: var(--m3e-mono-font-variation-settings);
+}
+
 /* Images & media */
 .vp-doc img {
   border-radius: var(--md-sys-shape-corner-large);
@@ -799,131 +823,75 @@ body > .VPLocalSearchBox .excerpt mark {
   font-size: var(--md-sys-typescale-body-small-font-size);
 }
 
-/* Callouts: VitePress ::: containers + GitHub `> [!WARNING]` alerts.
+/* Callouts: VitePress `:::` containers + GitHub `> [!WARNING]` alerts.
+   Both now render as `m3e-callout`, which owns the surface, accent and
+   typography in its shadow DOM. This block only tunes the surrounding
+   light-DOM chrome: spacing, content typography and nested elements.
    M3 has no warning role, so warning/caution use the error pair. */
 
-.vp-doc .custom-block,
-.vp-doc .markdown-alert {
-  --callout-accent: var(--md-sys-color-primary);
-  --callout-container: var(--md-sys-color-primary-container);
-
+.vp-doc m3e-callout {
   margin-block: var(--md-sys-measurement-space300);
-  padding: var(--md-sys-measurement-space200) var(--md-sys-measurement-space250);
-  border: 1px solid color-mix(in srgb, var(--callout-accent) 38%, transparent);
-  border-radius: var(--md-sys-shape-corner-large);
-  background: color-mix(
-    in srgb,
-    var(--callout-container) 26%,
-    var(--md-sys-color-surface-container-low)
-  );
   font-size: var(--md-sys-typescale-body-medium-font-size);
 }
 
-.vp-doc .custom-block.tip,
-.vp-doc .markdown-alert-tip {
-  --callout-accent: var(--md-sys-color-tertiary);
-  --callout-container: var(--md-sys-color-tertiary-container);
+.vp-doc m3e-callout > :first-child {
+  margin-block-start: 0;
 }
 
-.vp-doc .custom-block.important,
-.vp-doc .markdown-alert-important {
-  --callout-accent: var(--md-sys-color-secondary);
-  --callout-container: var(--md-sys-color-secondary-container);
-}
-
-.vp-doc .custom-block.warning,
-.vp-doc .custom-block.danger,
-.vp-doc .markdown-alert-warning,
-.vp-doc .markdown-alert-caution {
-  --callout-accent: var(--md-sys-color-error);
-  --callout-container: var(--md-sys-color-error-container);
-}
-
-.vp-doc .custom-block-title,
-.vp-doc .markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: var(--md-sys-measurement-space100);
-  margin: 0 0 var(--md-sys-measurement-space100);
-  color: var(--callout-accent);
-  font-size: var(--md-sys-typescale-title-small-font-size);
-  font-weight: var(--md-sys-typescale-emphasized-title-small-font-weight);
-  line-height: var(--md-sys-typescale-title-small-line-height);
-}
-
-.vp-doc .custom-block-title::before,
-.vp-doc details.custom-block > summary::before {
-  font-family: "Material Symbols Outlined";
-  font-size: var(--md-sys-measurement-space250);
-  font-variation-settings:
-    "FILL" 1,
-    "wght" 400,
-    "GRAD" 0,
-    "opsz" 24;
-  line-height: 1;
-  content: "info";
-}
-
-.vp-doc .custom-block.tip .custom-block-title::before {
-  content: "lightbulb";
-}
-
-.vp-doc .custom-block.important .custom-block-title::before {
-  content: "priority_high";
-}
-
-.vp-doc .custom-block.warning .custom-block-title::before {
-  content: "warning";
-}
-
-.vp-doc .custom-block.danger .custom-block-title::before {
-  content: "dangerous";
-}
-
-.vp-doc .custom-block.details .custom-block-title::before {
-  content: "expand_more";
-}
-
-.vp-doc .markdown-alert-title .material-symbols-outlined {
-  font-size: var(--md-sys-measurement-space250);
-  font-variation-settings:
-    "FILL" 1,
-    "wght" 400,
-    "GRAD" 0,
-    "opsz" 24;
-}
-
-.vp-doc .custom-block > :last-child,
-.vp-doc .markdown-alert > :last-child {
+.vp-doc m3e-callout > :last-child {
   margin-block-end: 0;
 }
 
-.vp-doc .custom-block a,
-.vp-doc .markdown-alert a {
+.vp-doc m3e-callout p {
+  margin-block: 0 var(--md-sys-measurement-space100);
+}
+
+.vp-doc m3e-callout p:last-child {
+  margin-block-end: 0;
+}
+
+.vp-doc m3e-callout ul,
+.vp-doc m3e-callout ol {
+  padding-inline-start: 1.4em;
+}
+
+.vp-doc m3e-callout li + li {
+  margin-block-start: 6px;
+}
+
+.vp-doc m3e-callout blockquote {
+  margin-block: var(--md-sys-measurement-space150);
+}
+
+.vp-doc m3e-callout a {
   font-weight: 600;
 }
 
-.vp-doc details.custom-block > summary {
+.vp-doc m3e-callout m3e-callout {
+  margin-block: var(--md-sys-measurement-space150);
+}
+
+/* `::: details` keeps its disclosure chrome; the callout sits inside. */
+.vp-doc details.m3e-details > summary.m3e-details__summary {
   display: flex;
   align-items: center;
   gap: var(--md-sys-measurement-space100);
-  color: var(--md-sys-color-primary);
+  margin-block: 0 var(--md-sys-measurement-space100);
+  color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-title-small-font-size);
   font-weight: var(--md-sys-typescale-emphasized-title-small-font-weight);
   cursor: pointer;
   list-style: none;
 }
 
-.vp-doc details.custom-block > summary::-webkit-details-marker {
+.vp-doc
+  details.m3e-details
+  > summary.m3e-details__summary::-webkit-details-marker {
   display: none;
 }
 
-.vp-doc details.custom-block[open] > summary::before {
-  transform: rotate(180deg);
-}
-
-.vp-doc details.custom-block > summary::before {
-  transition: transform var(--md-sys-motion-spring-fast-spatial);
+.vp-doc details.m3e-details > m3e-callout {
+  margin-block: 0;
 }
 
 /* --------------------------------------------------------------------------
