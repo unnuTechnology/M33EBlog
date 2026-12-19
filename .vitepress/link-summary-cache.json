@@ -1,0 +1,116 @@
+{
+  "entries": {
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta": {
+      "fetchedAt": "2026-12-19T11:41:48.085Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta",
+          "title": "<meta> HTML metadata element - HTML | MDN",
+          "description": "The <meta> HTML element represents metadata that cannot be represented by other meta-related elements, such as <base>, <link>, <script>, <style>, or <title>.",
+          "image": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+          "imageAlt": "The MDN logo",
+          "siteName": "MDN Web Docs",
+          "favicon": "https://developer.mozilla.org/favicon.ico",
+          "type": ""
+        }
+      }
+    },
+    "https://ogp.me/": {
+      "fetchedAt": "2026-12-19T11:41:49.094Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://ogp.me/",
+          "title": "Open Graph protocol",
+          "description": "The Open Graph protocol enables any web page to become a rich object in a social graph.",
+          "image": "https://ogp.me/logo.png",
+          "imageAlt": "The Open Graph logo",
+          "siteName": "ogp.me",
+          "favicon": "https://www.google.com/s2/favicons?domain=ogp.me&sz=64",
+          "type": "website"
+        }
+      }
+    },
+    "https://vitepress.dev": {
+      "fetchedAt": "2026-12-19T11:41:51.248Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://vitepress.dev/",
+          "title": "VitePress",
+          "description": "VitePress is a Vite & Vue powered static site generator that lets you create beautiful documentation sites from Markdown.",
+          "image": "https://vitepress.dev/vitepress-og.jpg",
+          "imageAlt": "VitePress",
+          "siteName": "VitePress",
+          "favicon": "https://vitepress.dev/vitepress-logo-mini.svg",
+          "type": "website"
+        }
+      }
+    },
+    "https://www.bing.com/search?q=VitePress": {
+      "fetchedAt": "2026-12-19T11:55:12.789Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://cn.bing.com/search?q=VitePress",
+          "title": "VitePress - 必应",
+          "description": "通过必应的智能搜索，可以更轻松地快速查找所需内容并获得奖励。",
+          "image": "http://www.bing.com/sa/simg/facebook_sharing_5.png",
+          "imageAlt": "",
+          "siteName": "必应",
+          "favicon": "https://cn.bing.com/sa/simg/favicon-trans-bg-blue-mg.ico",
+          "type": "website"
+        }
+      }
+    },
+    "https://www.qiuwenbaike.cn/wiki/VitePress": {
+      "fetchedAt": "2026-12-19T11:55:12.863Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://www.qiuwenbaike.cn/wiki/VitePress",
+          "title": "qiuwenbaike.cn",
+          "description": "",
+          "image": "",
+          "imageAlt": "",
+          "siteName": "qiuwenbaike.cn",
+          "favicon": "https://www.google.com/s2/favicons?domain=qiuwenbaike.cn&sz=64",
+          "type": ""
+        }
+      }
+    },
+    "https://dictionary.cambridge.org/dictionary/english-chinese-simplified/serendipity": {
+      "fetchedAt": "2026-12-19T11:57:03.306Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://dictionary.cambridge.org/dictionary/english-chinese-simplified/serendipity",
+          "title": "serendipity",
+          "description": "（偶然发现有趣或珍贵之物的）机缘，幸运. Learn more in the Cambridge English-Chinese simplified Dictionary.",
+          "image": "https://dictionary.cambridge.org/external/images/og-image.png",
+          "imageAlt": "",
+          "siteName": "dictionary.cambridge.org",
+          "favicon": "https://dictionary.cambridge.org/external/images/favicon.ico?version=6.0.84",
+          "type": "article"
+        }
+      }
+    },
+    "https://zh.wikipedia.org/wiki/Vue.js": {
+      "fetchedAt": "2026-12-19T11:59:20.392Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://zh.wikipedia.org/wiki/Vue.js",
+          "title": "Vue.js - 维基百科，自由的百科全书",
+          "description": "",
+          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Vue.js_Logo_2.svg/1280px-Vue.js_Logo_2.svg.png?utm_source=zh.wikipedia.org&amp;utm_campaign=index&amp;utm_content=thumbnail",
+          "imageAlt": "",
+          "siteName": "zh.wikipedia.org",
+          "favicon": "https://zh.wikipedia.org/static/favicon/wikipedia.ico",
+          "type": "website"
+        }
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@
 - `m3e-theme`：运行时从种子色 `#6750A4` 派生 Material 角色，Tonal Spot、标准对比度、Expressive 动效
 - `@material/material-color-utilities` + `tsx`：构建前生成首屏/无 JS 的零优先级兜底色板（不是第二套运行时配色）
 - Fontsource：Google Sans Flex Variable + Noto Sans SC Variable（不使用 Inter）
+- `@automann/maple-mono-cn`：Maple Mono CN 代码等宽字体（Regular 400，按 unicode-range 分片）
 - `material-symbols`：Material 图标字体
 - `markdown-it-mathjax3@4`（VitePress 2 的 peer 依赖范围）用于 LaTeX
 - `markdown-it-github-alerts`：`> [!WARNING]` 形式的 GFM alerts
@@ -326,6 +327,10 @@ M33EBlog/
 │     └─ covers/{m3e,math,rss}.svg
 ├─ .vitepress/
 │  ├─ config.ts                        # withBlog + markdown + MathJax + nav
+│  ├─ plugins/
+│  │  ├─ wikilinker.ts                 # [[Wikipedia:…]] 互链语法
+│  │  ├─ link-decorator.ts             # 外链 Favicon + arrow_outward + data-link-preview
+│  │  └─ link-summary.ts               # /api/link-summary REST 接口 + <meta> 摘要解析
 │  └─ theme/
 │     ├─ index.ts                      # theme-without-fonts、字体、图标、useBlog()
 │     ├─ Layout.vue                    # m3e-home 切换 + LicenseCard/SiteFooter 插槽
@@ -338,6 +343,9 @@ M33EBlog/
 │     │  ├─ SocialLinks.vue
 │     │  ├─ OneLiner.vue
 │     │  ├─ LicenseCard.vue
+│     │  ├─ LinkPreview.vue            # 悬停摘要卡片（m3e-floating-panel + m3e-card）
+│     │  ├─ ReadingProgress.vue        # 页眉下方的 m3e 线性阅读进度条
+│     │  ├─ BackToTop.vue              # 右下角 m3e-fab 回到顶部
 │     │  └─ SiteFooter.vue
 │     ├─ composables/
 │     │  └─ useM3EConfig.ts            # 读取 themeConfig.m3e 并合并默认值
@@ -348,21 +356,25 @@ M33EBlog/
 │     │  └─ homePosts.data.ts          # createContentLoader('blog/**/*.md')
 │     ├─ types/
 │     │  ├─ post.ts
+│     │  ├─ link-summary.ts             # LinkSummary / LinkSummaryIndex
 │     │  └─ site-config.ts             # M3EConfig + DeepPartial
 │     ├─ utils/
 │     │  ├─ date.ts
 │     │  ├─ ensureM3ETheme.ts          # dev 下补建 body 级 m3e-theme
 │     │  ├─ installM3ERouter.ts        # m3e 链接走 VitePress SPA 路由
+│     │  ├─ installOutlineScrollLock.ts # 平滑锚点滚动期间锁住大纲高亮
 │     │  └─ url.ts                     # 感知 base 的 resolveHref/resolveAsset
 │     └─ styles/
 │        ├─ foundations.css            # 非颜色 token 与未升级元素的兜底
 │        ├─ fallback-colors.css        # 生成的零优先级亮/暗角色兜底
 │        ├─ theme.css                  # Material 角色 ↔ VitePress 变量桥接、排版
+│        ├─ links.css                  # 互链图标/state layer 与外链装饰
 │        └─ blog.css                   # 插件 CSS 变量/类名皮肤
 ├─ .github/workflows/
 │  └─ deploy.yml                       # GitHub Pages 部署
 ├─ scripts/
 │  ├─ generate-fallback-theme.mjs      # seed → fallback-colors.css
+│  ├─ generate-link-summary.ts         # 外链 → docs/public/link-summaries.json
 │  └─ verify.mjs                       # 构建后冒烟检查
 ├─ package.json
 └─ pnpm-lock.yaml
@@ -426,8 +438,8 @@ createContentLoader("blog/**/*.md", { transform });
 - 组件使用 m3e 的原生 token：`--md-sys-color-*`、`--md-sys-shape-corner-*`、`--md-sys-measurement-space100` 这类 measurement token，以及 `--md-sys-typescale-*-font-size` / `--md-sys-typescale-*-font-weight`。m3e 的运行时样式表只注册标准字阶的字重，`foundations.css` 因此显式补齐 `emphasized-*-font-weight`（标题 600、标签 700）。
 - 动效直接使用 m3e 的复合 spring token，例如 `var(--md-sys-motion-spring-fast-effects)` 与 `var(--md-sys-motion-spring-fast-spatial)`。圆角变形使用 effects 弹簧，位置和缩放使用 spatial 弹簧；所有动效仍尊重 `prefers-reduced-motion`。
 - m3e 的链接/卡片按钮点击会创建合成 `<a>`，`installM3ERouter.ts` 在 document 的捕获阶段只识别 `m3e-button`、`m3e-icon-button`、`m3e-card`、`m3e-nav-item`、`m3e-assist-chip` 这些交互 host 内的同源链接，`preventDefault()` 后交给 `router.go()`，因此站内跳转仍是 SPA；它不会再误拦截整个应用外层 `m3e-theme` 下的 VitePress / 博客插件原生链接（如筛选、分页和日期菜单）。modifier 点击、新窗口、下载和外站链接保持原生行为，`/blog/feed.xml` 等静态资源不拦截。
-- 图标组件是 `m3e-icon`；字体仍是 Fontsource 自托管的 Google Sans Flex Variable、Noto Sans SC Variable，以及 `material-symbols` 的 Material Symbols Outlined。
-- 界面组件使用 `m3e-button`、`m3e-icon-button`、`m3e-card`、`m3e-chip` / `m3e-chip-set`、`m3e-avatar`、`m3e-app-bar`、`m3e-tabs` / `m3e-tab`、`m3e-nav-bar` / `m3e-nav-item`、`m3e-divider` 与 `m3e-icon`。唯一的非 Material UI 调色板是 Catppuccin Mocha 语法高亮（`--m3e-code-*`）。
+- 图标组件是 `m3e-icon`；UI 字体是 Fontsource 自托管的 Google Sans Flex Variable、Noto Sans SC Variable，代码等宽字体是 Maple Mono CN，图标字体是 `material-symbols` 的 Material Symbols Outlined。
+- 界面组件使用 `m3e-button`、`m3e-icon-button`、`m3e-card`、`m3e-chip` / `m3e-chip-set`、`m3e-avatar`、`m3e-app-bar`、`m3e-tabs` / `m3e-tab`、`m3e-nav-bar` / `m3e-nav-item`、`m3e-divider`、`m3e-fab`、`m3e-linear-progress-indicator` 与 `m3e-icon`。唯一的非 Material UI 调色板是 Catppuccin Mocha 语法高亮（`--m3e-code-*`）。
 
 ## 添加或编辑文章
 
@@ -600,6 +612,21 @@ const m3eTheme = {
 
 VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使用同一套 callout 样式。warning/caution 映射到 M3 的 error 配色，因为 M3 没有专门的 warning 角色。
 
+### 互链与外部链接摘要
+
+- `[[Wikipedia:条目|文字]]` 形式的互链由 `.vitepress/plugins/wikilinker.ts` 解析（`interwikiMap` 支持 Wikipedia / Qiuwen / BaiduBaike / CambridgeDict / BingSearch），在 `markdown.config(md)` 里 `md.use(interwiki)` 注册。`.m3e-interwiki` 用 `--md-sys-color-primary` 上色，`data-interwiki` 决定前面的 Material Symbols 图标（`public` / `menu_book` / `travel_explore`），hover / focus / press 都有 state layer（`.vitepress/theme/styles/links.css`）。
+- 其余正文外链由 `.vitepress/plugins/link-decorator.ts` 装饰：左侧是装着站点 Favicon 的 `<m3e-avatar>`，右侧是 `arrow_outward` 的 `<m3e-icon>`，并带 `data-link-preview`。VitePress 自带的 `externalLinkIcon` 因此关闭。
+- 悬停后 `theme/components/LinkPreview.vue` 用 `m3e-floating-panel` + `m3e-card` 弹出摘要卡片：标题、简介、社交预览图（`og:image` / `twitter:image`，有才显示）、来源和「前往」`m3e-button`，loading / error 状态也在。互链和外链共用这张卡（都带 `data-link-preview`）；loading 时用 `m3e-linear-progress-indicator variant="wavy" mode="indeterminate"` 的 M3E 波浪进度条。社交预览图放在 `m3e-skeleton animation="wave"` 里，图片 `load` 前显示 M3E 的 wave 骨架，加载后淡出；图片和 `m3e-skeleton` 的圆角统一用 `--md-sys-shape-corner-large`。
+- 摘要只来自目标网页自己的 `<meta>`：`og:title` / `twitter:title` / `<title>`、`og:description` / `twitter:description` / `description`、`og:image` / `twitter:image`、`og:site_name`、`og:type` 以及 `<link rel="icon">`。没有 AI 摘要，没有编造字段。
+- 开发服务器下由 Vite 插件提供的 REST 接口 `GET /api/link-summary?url=<URL>` 现场读取并解析；纯静态构建在 `pnpm build` 前运行 `pnpm link:summary`（`scripts/generate-link-summary.ts`）预取到 `docs/public/link-summaries.json`（缓存 `.vitepress/link-summary-cache.json`）。抓取失败会记入 `failures`，不阻塞构建。
+
+### 阅读进度与回到顶部
+
+- `components/ReadingProgress.vue` 在 sticky 页眉最下缘（`position: absolute; inset-block-end: -1px`）放一条 `m3e-linear-progress-indicator variant="flat"`；`value` 用 `scrollY / (scrollHeight - innerHeight) * 100` 计算，滚动 / 缩放 / 路由切换时用 rAF 节流更新，并用每帧 `displayed += delta * 0.18` 的插值缓动到目标值（`prefers-reduced-motion` 时直接对齐）。不改变页眉高度。
+- `components/BackToTop.vue` 在右下角放一个 `m3e-fab size="small"`（`arrow_upward`）；滚动超过 320px 后出现，点击 `window.scrollTo({ top: 0, behavior: "smooth" })` 并尊重 `prefers-reduced-motion`。移动端为底部导航留出 80px。
+- `theme.css` 的 `html { scroll-behavior: smooth }` 让锚点跳转和页面内滚动平滑；`prefers-reduced-motion: reduce` 的全局块会把它改回 `auto`。
+- 平滑滚动时 VitePress 的大纲 scroll spy 会短暂点亮途经的每个标题（marker 来回摆两次）。`utils/installOutlineScrollLock.ts` 在点击同页锚点时给大纲加 `m3e-outline--locked`、给目标链接加 `m3e-outline-link--target`，由 `theme.css` 把高亮和 marker 固定在点击的目标上；不改动 VitePress 自己的 `.active` 状态。页面滚动停止约 140ms 后（或滚轮 / 触摸 / 按键 / 指针按下时）自动解锁，交还给 scroll spy。
+
 ### 内容宽度
 
 文档布局使用比 VitePress 默认更窄的边距和更宽的正文列：
@@ -613,6 +640,8 @@ VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使
 ### 字体
 
 Fontsource 的引入位于 `.vitepress/theme/index.ts`。更新引入语句以及 `styles/theme.css` 中的 `--vp-font-family-base` / `--vp-font-family-mono` 字体栈。保持使用 `vitepress/theme-without-fonts`，确保 Inter 永远不会被打包。
+
+代码等宽字体是 **Maple Mono CN**：`@automann/maple-mono-cn` 的 `regular.css` 在 `theme/index.ts` 引入（只导 400 字重，按 `unicode-range` 分片按需下载），`theme.css` 的 `--vp-font-family-mono` 把 `"Maple Mono CN"` 放在栈首、`ui-monospace` 等系统等宽字体之后兜底。该包是非官方 webfont 打包，字体许可为 SIL OFL 1.1。
 
 ### 首页
 
