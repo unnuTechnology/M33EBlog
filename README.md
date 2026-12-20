@@ -612,7 +612,13 @@ const m3eTheme = {
 
 VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使用同一套 callout 样式。warning/caution 映射到 M3 的 error 配色，因为 M3 没有专门的 warning 角色。
 
-容器标题由 `md-components.ts` 用只含 `references/frontmatter/cleanUrls/relativePath/relativizeUrls` 的最小 env 渲染，避免博客插件的 `vitepress_blog` 核心规则把作者信息与上一篇/下一篇注入 `slot="label"`。
+可读性规则（`theme.css` 的 callout 块）：
+
+- 正文、列表、加粗、斜体、删除线、引用与标题一样继承 `m3e-callout` 阴影内容区的 `on-*-container` 颜色。`theme.css` 里更具体的 `.vp-doc p` / `.vp-doc li` / `.vp-doc strong` 规则在 callout 内被重置为 `color: inherit`，否则深色模式下 `on-surface` 落在 `tertiary-container` 上只有 1.25:1。
+- 链接使用各变体的 on-container 颜色（`--m3e-callout-link-color`：primary/secondary/tertiary/error 对应 `on-*-container`，surface 对应 `primary`），因为 `primary` 在深色 tip 上是 1.09:1、在浅色 error 上是 2.39:1；`::: details` 的 `surface` 变体保持 `primary` 链接。外链与互链的悬停底色、下划线颜色也跟随这个变量，并取消 VitePress `.custom-block a:hover` 的 0.75 透明度。
+- 行内代码保持自己的 `surface-container-high` 底 + `on-surface` 字，不会变成 on-container 文字压在 callout 表面上。
+- `:::` 容器会被 VitePress 加上 `.custom-block` 类（自带 border / radius / padding / background）；callout 宿主重置这些属性，表面只由 `m3e-callout` 的阴影 `.base` 绘制，避免双层边框和双份内边距。
+- `md-components.ts` 用只含 `references/frontmatter/cleanUrls/relativePath/relativizeUrls` 的最小 env 渲染容器标题，避免博客插件的 `vitepress_blog` 核心规则把作者信息与上一篇/下一篇注入 `slot="label"`。
 
 ### 互链与外部链接摘要
 
@@ -726,6 +732,7 @@ pnpm preview --port 4173
 - MathJax 输出存在
 - GitHub alerts 使用 Material Symbols 渲染，代码块使用 Catppuccin Mocha
 - 容器标题不再混入作者信息与上一篇/下一篇（`slot="label"` 只含标题）
+- callout 正文/链接按变体使用 on-container 颜色，`.custom-block` 宿主多余边框与内边距被重置
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
 - CSS `@font-face` 声明了 Google Sans Flex Variable、Noto Sans SC Variable 和 Material Symbols，且**没有 Inter**

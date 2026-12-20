@@ -324,6 +324,43 @@ check(
     ),
 );
 check(
+  "callout text and links inherit the variant's on-container colour",
+  /\.vp-doc m3e-callout\[variant="primary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-primary-container\)/s.test(
+    cssSource,
+  ) &&
+    /\.vp-doc m3e-callout\[variant="secondary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-secondary-container\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout\[variant="tertiary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-tertiary-container\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout\[variant="error"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-error-container\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout p,\s*\.vp-doc m3e-callout li,\s*\.vp-doc m3e-callout strong[\s\S]*?\{[^}]*color:\s*inherit/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout a,\s*\.vp-doc m3e-callout\.custom-block a\s*\{[^}]*color:\s*var\(--m3e-callout-link-color\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout a:hover,\s*\.vp-doc m3e-callout\.custom-block a:hover\s*\{[^}]*opacity:\s*1/s.test(
+      cssSource,
+    ),
+);
+check(
+  "VitePress container chrome is reset on callout hosts",
+  /\.vp-doc m3e-callout\.custom-block\s*\{[^}]*padding:\s*0/s.test(cssSource) &&
+    /\.vp-doc m3e-callout\.custom-block\s*\{[^}]*border:\s*0/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout\.custom-block\s*\{[^}]*background:\s*transparent/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout :not\(pre\) > code,\s*\.vp-doc m3e-callout\.custom-block :not\(pre\) > code\s*\{[^}]*background:\s*var\(--md-sys-color-surface-container-high\)/s.test(
+      cssSource,
+    ),
+);
+check(
   "container titles render in isolation from the blog plugin byline/nav",
   readFileSync(join(root, ".vitepress/plugins/md-components.ts"), "utf8").includes(
     "function titleEnv(env: any)",
