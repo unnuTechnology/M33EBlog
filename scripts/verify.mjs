@@ -324,6 +324,15 @@ check(
     ),
 );
 check(
+  "the preview panel is clamped inside the viewport on narrow screens",
+  linkPreviewSource.includes("VIEWPORT_MARGIN = 16") &&
+    linkPreviewSource.includes("function clampPanel()") &&
+    linkPreviewSource.includes(":popover-open") &&
+    linkPreviewSource.includes('window.addEventListener("resize", clampPanel)') &&
+    linkPreviewSource.includes("new ResizeObserver") &&
+    linkPreviewSource.includes("panelResizeObserver?.disconnect()"),
+);
+check(
   "callout text and links inherit the variant's on-container colour",
   /\.vp-doc m3e-callout\[variant="primary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-primary-container\)/s.test(
     cssSource,

@@ -626,6 +626,7 @@ VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使
 - 其余正文外链由 `.vitepress/plugins/link-decorator.ts` 装饰：左侧是装着站点 Favicon 的 `<m3e-avatar>`，右侧是 `arrow_outward` 的 `<m3e-icon>`，并带 `data-link-preview`。VitePress 自带的 `externalLinkIcon` 因此关闭。
 - Favicon 统一由 `.vitepress/plugins/favicon.ts` 生成候选链：目标页 `<link rel="icon">`（来自 `link-summaries.json` 的 `favicon`）→ `https://<host>/favicon.ico` → `https://icons.duckduckgo.com/ip3/<host>.ico`；不使用 Google `s2/favicons`。正文里 `<img>` 的后续候选写在 `data-favicon-fallbacks`，由 `.vitepress/theme/utils/installLinkFavicons.ts` 在资源失败时依次尝试，全部失败则隐藏头像；悬停卡片 `LinkPreview.vue` 用同一套候选链。
 - 悬停后 `theme/components/LinkPreview.vue` 用 `m3e-floating-panel` + `m3e-card` 弹出摘要卡片：标题、简介、社交预览图（`og:image` / `twitter:image`，有才显示）、来源、「前往」`m3e-button`，loading / error 状态也在。来源行把 Favicon、站点名和链接 URL（`m3e-link-preview__url`）放在同一行，URL 用 `·` 分隔并优先截断；底部操作区只留关闭和「前往」。互链和外链共用这张卡（都带 `data-link-preview`）；loading 时用 `m3e-linear-progress-indicator variant="wavy" mode="indeterminate"` 的 M3E 波浪进度条。社交预览图加载前由 `m3e-loading-indicator variant="contained"` 覆盖，加载完成后移除；图片、加载指示器和卡片圆角统一用 `--md-sys-shape-corner-large`。
+- 面板防溢出：`m3e-floating-panel` 只用 floating-ui 的 `inline` + `flip`，没有 `shift`，窄屏上靠近右边缘的链接会让面板跑到屏幕外。`LinkPreview.vue` 的 `clampPanel()` 在每次 `show()` 之后、面板 `style` 变化时（`MutationObserver`）、尺寸变化时（`ResizeObserver`）和窗口 `resize` 时把内联 `left` / `right` / `top` 夹进视口，四周保留 16px 边距（`VIEWPORT_MARGIN`，与 `calc(100vw - 2rem)` 的宽度上限一致）。
 - 摘要只来自目标网页自己的 `<meta>`：`og:title` / `twitter:title` / `<title>`、`og:description` / `twitter:description` / `description`、`og:image` / `twitter:image`、`og:site_name`、`og:type` 以及 `<link rel="icon">`。没有 AI 摘要，没有编造字段。
 - 摘要的 `favicon` 只存页面自己声明的 `<link rel="icon">`，没有声明时退回 `https://<host>/favicon.ico`；`scripts/generate-link-summary.ts` 还会把旧缓存里残留的 Google s2 地址改写掉。
 - 开发服务器下由 Vite 插件提供的 REST 接口 `GET /api/link-summary?url=<URL>` 现场读取并解析；纯静态构建在 `pnpm build` 前运行 `pnpm link:summary`（`scripts/generate-link-summary.ts`）预取到 `docs/public/link-summaries.json`（缓存 `.vitepress/link-summary-cache.json`）。抓取失败会记入 `failures`，不阻塞构建。
@@ -732,6 +733,7 @@ pnpm preview --port 4173
 - MathJax 输出存在
 - GitHub alerts 使用 Material Symbols 渲染，代码块使用 Catppuccin Mocha
 - 容器标题不再混入作者信息与上一篇/下一篇（`slot="label"` 只含标题）
+- 链接摘要面板在窄屏上被夹在视口内（`clampPanel` + `ResizeObserver`）
 - callout 正文/链接按变体使用 on-container 颜色，`.custom-block` 宿主多余边框与内边距被重置
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
