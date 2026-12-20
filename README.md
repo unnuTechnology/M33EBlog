@@ -466,6 +466,8 @@ license: CC-BY-4.0
 
 首页会自动收录。插件列表也会自动收录。只有当 `license` 是 `LicenseCard.vue` 中映射的 key（或任意自定义字符串并附带 `licenseUrl`）时，许可证卡片才会显示。
 
+许可证卡片的图标包裹层 `.license-card__icons` 用 `inline-size: fit-content` 跟随内容（Hug）：内部是 `flex` + `gap`，外层只留 `12px`（`--md-sys-measurement-space150`）内边距，因此单个 24px 图标仍是 48×48 的视觉方块，而 CC BY-SA 这类 3 个 24px 标记的许可证会自然变宽到 108px，不再溢出固定 48px 的容器。没有 CC 标记、改用 Material 图标的许可证由 `.license-card__icon` 提供 24px 图标位，底色和圆角统一交给外层包裹组件。
+
 ## 自定义
 
 ### 站点内容配置
@@ -738,6 +740,7 @@ pnpm preview --port 4173
 - 链接摘要面板在窄屏上被夹在视口内（`clampPanel` + `ResizeObserver`）
 - 首页“最近更新”是 CSS 多列瀑布流（`column-count: 3` / `break-inside: avoid`），Hero 与区块标题之间有独立留白
 - callout 正文/链接按变体使用 on-container 颜色，`.custom-block` 宿主多余边框与内边距被重置
+- 许可证图标包裹层 Hug 内容，不再固定 48px 宽
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
 - CSS `@font-face` 声明了 Google Sans Flex Variable、Noto Sans SC Variable 和 Material Symbols，且**没有 Inter**

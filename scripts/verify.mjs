@@ -749,6 +749,19 @@ check(
     cssSource.includes(".license-card__inner") &&
     existsSync(join(root, "docs/public/licenses/cc.svg")),
 );
+check(
+  "the licence icon wrapper hugs its marks instead of a fixed 48px box",
+  /\.license-card__icons\s*\{[^}]*inline-size:\s*fit-content/s.test(
+    cssSource,
+  ) &&
+    /\.license-card__icons\s*\{[^}]*padding:\s*var\(--md-sys-measurement-space150\)/s.test(
+      cssSource,
+    ) &&
+    !/\.license-card__icons\s*\{[^}]*inline-size:\s*48px/s.test(cssSource) &&
+    !/\.license-card__icons\s*\{[^}]*block-size:\s*48px/s.test(cssSource) &&
+    /\.license-card__cc-icon\s*\{[^}]*flex:\s*none/s.test(cssSource) &&
+    /\.license-card__icon\s*\{[^}]*background:\s*transparent/s.test(cssSource),
+);
 
 check(
   "hero and about backgrounds are randomised per render",
