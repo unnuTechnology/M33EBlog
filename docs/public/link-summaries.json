@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T17:38:39.929Z",
+  "generatedAt": "2026-12-20T08:28:54.622Z",
   "generatedBy": "scripts/generate-link-summary.ts",
   "summaries": {
     "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta": {
@@ -22,6 +22,16 @@
       "favicon": "https://dictionary.cambridge.org/external/images/favicon.ico?version=6.0.84",
       "type": "article"
     },
+    "https://github.com/unnuTechnology/M33EBlog": {
+      "url": "https://github.com/unnuTechnology/M33EBlog",
+      "title": "GitHub - unnuTechnology/M33EBlog: MacrosMeng's Material 3 Expressive VitePress Blog Theme.",
+      "description": "MacrosMeng's Material 3 Expressive VitePress Blog Theme. - unnuTechnology/M33EBlog",
+      "image": "https://opengraph.githubassets.com/a8842179acfc01e388632e2f705a9b61f6917c3816c2b1ccf4bfc66f4178b91e/unnuTechnology/M33EBlog",
+      "imageAlt": "MacrosMeng's Material 3 Expressive VitePress Blog Theme. - unnuTechnology/M33EBlog",
+      "siteName": "GitHub",
+      "favicon": "https://github.githubassets.com/favicons/favicon.png",
+      "type": "object"
+    },
     "https://ogp.me/": {
       "url": "https://ogp.me/",
       "title": "Open Graph protocol",
@@ -29,7 +39,7 @@
       "image": "https://ogp.me/logo.png",
       "imageAlt": "The Open Graph logo",
       "siteName": "ogp.me",
-      "favicon": "https://www.google.com/s2/favicons?domain=ogp.me&sz=64",
+      "favicon": "https://ogp.me/favicon.ico",
       "type": "website"
     },
     "https://vitepress.dev": {
@@ -59,7 +69,7 @@
       "image": "",
       "imageAlt": "",
       "siteName": "qiuwenbaike.cn",
-      "favicon": "https://www.google.com/s2/favicons?domain=qiuwenbaike.cn&sz=64",
+      "favicon": "https://qiuwenbaike.cn/favicon.ico",
       "type": ""
     },
     "https://zh.wikipedia.org/wiki/Vue.js": {

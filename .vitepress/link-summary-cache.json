@@ -111,6 +111,22 @@
           "type": "website"
         }
       }
+    },
+    "https://github.com/unnuTechnology/M33EBlog": {
+      "fetchedAt": "2026-12-20T08:27:39.925Z",
+      "payload": {
+        "ok": true,
+        "summary": {
+          "url": "https://github.com/unnuTechnology/M33EBlog",
+          "title": "GitHub - unnuTechnology/M33EBlog: MacrosMeng's Material 3 Expressive VitePress Blog Theme.",
+          "description": "MacrosMeng's Material 3 Expressive VitePress Blog Theme. - unnuTechnology/M33EBlog",
+          "image": "https://opengraph.githubassets.com/a8842179acfc01e388632e2f705a9b61f6917c3816c2b1ccf4bfc66f4178b91e/unnuTechnology/M33EBlog",
+          "imageAlt": "MacrosMeng's Material 3 Expressive VitePress Blog Theme. - unnuTechnology/M33EBlog",
+          "siteName": "GitHub",
+          "favicon": "https://github.githubassets.com/favicons/favicon.png",
+          "type": "object"
+        }
+      }
     }
   }
 }
