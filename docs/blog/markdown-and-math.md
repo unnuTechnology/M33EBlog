@@ -93,22 +93,28 @@ markdown: {
 
 ## 互链与外链
 
-除了普通的 Markdown 链接，还可以用 `[[前缀:条目|文字]]` 从外部百科取引用：
+除了普通的 Markdown 链接，还可以用 `[[前缀:条目]]` 或 `[[前缀:条目|文字]]` 从外部百科取引用：
 
 - [[Wikipedia:Vue.js|Vue.js · 维基百科]]
 - [[Qiuwen:VitePress|VitePress · 求闻百科]]
 - [[BaiduBaike:VitePress|VitePress · 百度百科]]
 - [[CambridgeDict:serendipity|serendipity · 剑桥词典]]
 - [[BingSearch:VitePress|VitePress · Bing 搜索]]
+- [[GitHub:unnuTechnology/M33EBlog]]
+
+`|文字` 与 `:文字` 两种写法都可用，且对全部前缀都是可选的；省略时直接显示 `条目` 部分，例如 `[[GitHub:unnuTechnology/M33EBlog]]` 会显示为 `unnuTechnology/M33EBlog`。
 
 普通外链会在左侧显示站点的 Favicon，右侧显示一个指向右上的 `arrow_outward` 图标；悬停会从网页的 `<meta>` 里读取标题、简介和社交预览图：[VitePress 文档](https://vitepress.dev)、[MDN：`meta` 元素](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta)、[Open Graph 协议](https://ogp.me/)。
 
 在 `.vitepress/plugins/wikilinker.ts` 中能够指定模板，以下是效果：
 
 ```wikitext
+[[Wikipedia:Topic]]
 [[Wikipedia:Topic|DisplayName]]
-[[Qiuwen:Topic|DisplayName]] （求闻百科）
+[[Qiuwen:Topic:DisplayName]] （求闻百科）
 [[BaiduBaike:Topic|DisplayName]]
 [[CambridgeDict:Word|Translation]]
-[[BingSearch:Keyword|DisplayName]]
+[[BingSearch:Keyword:DisplayName]]
+[[GitHub:owner/repo]]
+[[GitHub:owner/repo:DisplayName]]
 ```

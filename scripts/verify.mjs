@@ -210,15 +210,25 @@ check(
 check(
   "interwiki links are marked with data-interwiki for every prefix",
   math.includes('class="m3e-interwiki"') &&
-    ["Wikipedia", "Qiuwen", "BaiduBaike", "CambridgeDict", "BingSearch"].every(
-      (name) => math.includes(`data-interwiki="${name}"`),
-    ),
+    [
+      "Wikipedia",
+      "Qiuwen",
+      "BaiduBaike",
+      "CambridgeDict",
+      "BingSearch",
+      "GitHub",
+    ].every((name) => math.includes(`data-interwiki="${name}"`)),
+);
+check(
+  "GitHub wikilinks use owner/repo and fall back to the content as the label",
+  math.includes('href="https://github.com/unnuTechnology/M33EBlog"') &&
+    /data-interwiki="GitHub"[^>]*>unnuTechnology\/M33EBlog</.test(math),
 );
 check(
   "interwiki styling uses the primary token, a Material Symbols glyph and a state layer",
   cssSource.includes(".m3e-interwiki") &&
     cssSource.includes("color: var(--md-sys-color-primary)") &&
-    ["public", "menu_book", "travel_explore"].every((name) =>
+    ["public", "menu_book", "travel_explore", "code"].every((name) =>
       cssSource.includes(`content: "${name}"`),
     ) &&
     cssSource.includes("a.m3e-interwiki::after"),
@@ -305,9 +315,31 @@ check(
     linkPreviewSource.includes("touchOpened"),
 );
 check(
-  "the preview card's URL and go button share a bottom edge",
-  /align-items:\s*flex-end/.test(linkPreviewSource) &&
-    linkPreviewSource.includes("m3e-link-preview__url"),
+  "the preview card's URL sits after the favicon and site label, on one row",
+  linkPreviewSource.includes("m3e-link-preview__url") &&
+    linkPreviewSource.includes("m3e-link-preview__site") &&
+    linkPreviewSource.includes("m3e-link-preview__source") &&
+    !/m3e-link-preview__actions[^}]*m3e-link-preview__url/s.test(
+      linkPreviewSource,
+    ),
+);
+check(
+  "inline link favicons never use Google's s2 endpoint",
+  !math.includes("google.com/s2/favicons") &&
+    !math.includes("gstatic.com/favicon") &&
+    existsSync(join(root, ".vitepress/plugins/favicon.ts")) &&
+    readFileSync(join(root, ".vitepress/plugins/favicon.ts"), "utf8").includes(
+      "icons.duckduckgo.com",
+    ) &&
+    existsSync(
+      join(root, ".vitepress/theme/utils/installLinkFavicons.ts"),
+    ),
+);
+check(
+  "the preview card falls back through the same favicon candidate chain",
+  linkPreviewSource.includes("faviconCandidates") &&
+    linkPreviewSource.includes("onFaviconError") &&
+    linkPreviewSource.includes("faviconFailed"),
 );
 check(
   "smooth anchor scrolling pins the clicked outline entry until the glide settles",
@@ -556,10 +588,14 @@ check(
 );
 
 check(
-  "blog cards keep natural banner ratios in a masonry list",
+  "blog cards use the home PostCard look in a masonry list with uniform gaps",
   cssSource.includes("column-count: 3") &&
-    cssSource.includes("aspect-ratio: auto") &&
-    cssSource.includes("break-inside: avoid"),
+    cssSource.includes("break-inside: avoid") &&
+    cssSource.includes("aspect-ratio: 16 / 9") &&
+    cssSource.includes("margin-block-end: var(--md-sys-measurement-space250)") &&
+    /m3e-blog-card__image img|vp-blog-card__image img[^}]*margin: 0/s.test(
+      cssSource,
+    ),
 );
 
 check(
