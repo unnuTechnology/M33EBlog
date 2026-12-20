@@ -612,6 +612,8 @@ const m3eTheme = {
 
 VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使用同一套 callout 样式。warning/caution 映射到 M3 的 error 配色，因为 M3 没有专门的 warning 角色。
 
+容器标题由 `md-components.ts` 用只含 `references/frontmatter/cleanUrls/relativePath/relativizeUrls` 的最小 env 渲染，避免博客插件的 `vitepress_blog` 核心规则把作者信息与上一篇/下一篇注入 `slot="label"`。
+
 ### 互链与外部链接摘要
 
 - `[[Wikipedia:条目]]` / `[[Wikipedia:条目|文字]]` 形式的互链由 `.vitepress/plugins/wikilinker.ts` 解析（`interwikiMap` 支持 Wikipedia / Qiuwen / BaiduBaike / CambridgeDict / BingSearch / GitHub，GitHub 的 `owner/repo` 直接拼成 `https://github.com/owner/repo`），在 `markdown.config(md)` 里 `md.use(interwiki)` 注册。`|文字` 与 `:文字` 两种 display 写法都可用，且全部前缀都可省略；省略时链接文字就是 `条目` 部分。`.m3e-interwiki` 用 `--md-sys-color-primary` 上色，`data-interwiki` 决定前面的 Material Symbols 图标（`public` / `menu_book` / `travel_explore` / `code`），hover / focus / press 都有 state layer（`.vitepress/theme/styles/links.css`）。
@@ -723,6 +725,7 @@ pnpm preview --port 4173
 - 文章包含作者信息 + 插件文章导航 + 许可证卡片
 - MathJax 输出存在
 - GitHub alerts 使用 Material Symbols 渲染，代码块使用 Catppuccin Mocha
+- 容器标题不再混入作者信息与上一篇/下一篇（`slot="label"` 只含标题）
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
 - CSS `@font-face` 声明了 Google Sans Flex Variable、Noto Sans SC Variable 和 Material Symbols，且**没有 Inter**

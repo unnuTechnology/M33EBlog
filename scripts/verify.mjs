@@ -324,6 +324,17 @@ check(
     ),
 );
 check(
+  "container titles render in isolation from the blog plugin byline/nav",
+  readFileSync(join(root, ".vitepress/plugins/md-components.ts"), "utf8").includes(
+    "function titleEnv(env: any)",
+  ) &&
+    readFileSync(join(root, ".vitepress/plugins/md-components.ts"), "utf8").includes(
+      "md.renderInline(md.utils.escapeHtml(title), titleEnv(env))",
+    ) &&
+    math.includes('slot="label" class="custom-block-title">小提示</span>') &&
+    !/slot="label"[^>]*>[\s\S]{0,200}?vp-blog-byline/.test(math),
+);
+check(
   "inline link favicons never use Google's s2 endpoint",
   !math.includes("google.com/s2/favicons") &&
     !math.includes("gstatic.com/favicon") &&
