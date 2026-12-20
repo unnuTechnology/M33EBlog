@@ -658,7 +658,8 @@ Fontsource 的引入位于 `.vitepress/theme/index.ts`。更新引入语句以�
 
 - Hero 文案、两个 CTA 按钮和右侧三个卡片：`.vitepress/config.ts` 中的 `m3eConfig.home.hero`
 - 文章数量：`m3eConfig.home.latest.limit`
-- “最近更新”的 `.post-grid` 用 `align-items: start`，`PostCard` 不再 `block-size: 100%`：两列卡片底部对不齐时保持自然高度，不强行撑开。区块标题 `h2` 与 eyebrow 的间距统一为 16px（`--md-sys-measurement-space200`）。
+- “最近更新”的 `.post-grid` 是 CSS 多列瀑布流（`display: block; column-count: 3; column-gap: 20px`，≤1180px 两列，≤720px 单列），每张卡片 `break-inside: avoid` 并用 `margin-block-end: var(--md-sys-measurement-space250)` 提供与列间距一致的 20px 纵向间距，卡片按自身内容高度错落，不再按 Grid 行对齐。`PostCard` 保持自然高度（不设 `block-size: 100%`）；featured 卡片不再 `grid-column: span 2`，只保留 21:9 封面、更大标题与 4 行摘要的视觉区分。区块标题 `h2` 与 eyebrow 的间距统一为 16px（`--md-sys-measurement-space200`）。
+- Hero 与“最近更新”之间：Hero 自身底部留白是 `space800`（64px），`.home-posts` 再加 `padding-block-start: var(--md-sys-measurement-space700)`（56px）；≤560px 时降为 `space500`（40px），让标题块与 Hero 底边不再贴在一起。
 - Latest/About 区块标题和操作按钮：`m3eConfig.home.latest` / `m3eConfig.home.about`
 - About 简介：`<ProfileCard compact />`，数据来自 `m3eConfig.profile`
 - 一言数据：`m3eConfig.oneLiner.source`，默认 `docs/public/one-liners.json`；组件会请求这个本地文件，并保留内置兜底。没有外部 quote API。
@@ -735,6 +736,7 @@ pnpm preview --port 4173
 - 容器标题不再混入作者信息与上一篇/下一篇（`slot="label"` 只含标题）
 - 链接摘要的「前往」是纯 `arrow_forward` `m3e-icon-button`（无文字、有 `aria-label`）
 - 链接摘要面板在窄屏上被夹在视口内（`clampPanel` + `ResizeObserver`）
+- 首页“最近更新”是 CSS 多列瀑布流（`column-count: 3` / `break-inside: avoid`），Hero 与区块标题之间有独立留白
 - callout 正文/链接按变体使用 on-container 颜色，`.custom-block` 宿主多余边框与内边距被重置
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
@@ -747,7 +749,7 @@ pnpm preview --port 4173
 手动检查：
 
 - 390px 视口：顶栏保留品牌、搜索与外观切换；`m3e-nav-bar` 固定在底部，三个导航项可见，滚动到底部时页脚不被遮挡，没有横向溢出。
-- 1440px：`m3e-app-bar` 所在 `.m3e-site-header` 在滚动后仍为 `top: 0`，桌面导航项和搜索可用；featured 文章横跨两列，hero 和文章网格没有横向溢出；`hero__title` / 卡片标题 / 资料名计算字重为 600，eyebrow 标签为 700。
+- 1440px：`m3e-app-bar` 所在 `.m3e-site-header` 在滚动后仍为 `top: 0`，桌面导航项和搜索可用；首页“最近更新”为三列瀑布流，featured 卡片只占一列（21:9 封面 + 更大标题），hero 和文章网格没有横向溢出；`hero__title` / 卡片标题 / 资料名计算字重为 600，eyebrow 标签为 700。
 - 切换外观：`.dark` 与 `m3e-theme.scheme` 一起切换；`--vp-c-bg` 解析为新的 `--md-sys-color-surface`，暗色方案确实生效。
 - 在首页点击搜索或按 `Ctrl/Cmd+K`：打开 VitePress local search，输入关键字有结果，Escape 关闭；不会因隐藏导航出现重复对话框。
 - 首页“换一句”按钮可用；点击文章卡片进入文章、点击品牌返回首页时 `window` 上的标记不丢，说明走的是 SPA；未替换的插件生成列表仍是普通链接。

@@ -345,6 +345,31 @@ check(
     linkPreviewSource.includes("panelResizeObserver?.disconnect()"),
 );
 check(
+  "home recent posts are a CSS-columns masonry instead of a grid",
+  /\.post-grid\s*\{[^}]*column-count:\s*3/s.test(cssSource) &&
+    /\.post-grid\s*>\s*\*\s*\{[^}]*break-inside:\s*avoid/s.test(cssSource) &&
+    /\.post-grid\s*\{[^}]*column-gap:\s*var\(--md-sys-measurement-space250\)/s.test(
+      cssSource,
+    ) &&
+    !/\.post-grid\s*\{[^}]*grid-template-columns/s.test(cssSource) &&
+    /@media \(max-width: 1180px\)\s*\{\s*\.post-grid\s*\{[^}]*column-count:\s*2/s.test(
+      cssSource,
+    ) &&
+    /@media \(max-width: 720px\)\s*\{\s*\.post-grid\s*\{[^}]*column-count:\s*1/s.test(
+      cssSource,
+    ) &&
+    !/\.is-featured\s*\{[^}]*grid-column:\s*span 2/s.test(cssSource),
+);
+check(
+  "the latest section keeps a clear gap below the hero border",
+  /\.home-posts\s*\{[^}]*padding-block-start:\s*var\(--md-sys-measurement-space700\)/s.test(
+    cssSource,
+  ) &&
+    /@media \(max-width: 560px\)[\s\S]*?\.home-posts\s*\{[^}]*padding-block-start:\s*var\(--md-sys-measurement-space500\)/s.test(
+      cssSource,
+    ),
+);
+check(
   "callout text and links inherit the variant's on-container colour",
   /\.vp-doc m3e-callout\[variant="primary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-primary-container\)/s.test(
     cssSource,
