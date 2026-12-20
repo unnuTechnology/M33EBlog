@@ -581,7 +581,7 @@ const m3eTheme = {
 
 `@m3e/web/shape` 已在主题入口注册，站内所有 M3E 形状都由 `<m3e-shape name="…">` 提供，可用的名字就是 `@m3e/web` 导出的 `ShapeName`（`sunny`、`flower`、`arch`、`bun`、`gem`、`puffy`、`burst`、`4-leaf-clover` 等 35 个）。
 
-- **Hero 卡片**：`home.hero.stats[].shape` 决定整张卡片的彩色表面被裁剪成什么形状；卡片固定为 1:1 方形（`aspect-ratio: 1`，`m3e-shape` 覆盖整块），clip-path 按自身原生方形比例渲染、不拉伸。内部组件重新排布为纵向居中堆叠（图标 / 数值 / 标签，字号随容器宽度用 `cqw` 缩放），三张卡片用两列错落布局：左上 + 右上（下移一档）+ 下方居中；颜色仍由 `tone` 决定（primary / tertiary / surface），文字用对应的 `on-*-container` 角色。
+- **Hero 卡片**：`home.hero.stats[].shape` 决定整张卡片的彩色表面被裁剪成什么形状；卡片固定为 1:1 方形（`aspect-ratio: 1`，`m3e-shape` 覆盖整块），clip-path 按自身原生方形比例渲染、不拉伸。内部组件重新排布为纵向居中堆叠（图标 / 数值 / 标签，字号随容器宽度用 `cqw` 缩放）。横屏（`orientation: landscape`）保持两列错落布局：左上 + 右上（下移一档）+ 下方居中；竖屏（`orientation: portrait`）改成三张等宽卡片横向排成一行。颜色仍由 `tone` 决定（primary / tertiary / surface），文字用对应的 `on-*-container` 角色。
 - **页脚社交按钮**：`socials[].shape` 决定 40px 紧凑按钮的形状；不写则每次加载在客户端随机（用 `onMounted` 随机，避免 SSR 与 hydration 不一致）。关于页的社交按钮不受影响，仍是 `m3e-button`。
 - **Hero / 关于页背景**：`ExpressiveShapeField.vue` 渲染一组绝对定位的 `m3e-shape`，从上往下缓慢漂移并旋转（38–80s 的 `linear infinite`），`aria-hidden` 且 `pointer-events: none`，位于内容层之下。
 - **减弱动效**：`prefers-reduced-motion: reduce` 下背景形状停止动画并静止在视口内的预设位置，不会跳到最后的关键帧。
@@ -617,14 +617,15 @@ VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使
 - `[[Wikipedia:条目]]` / `[[Wikipedia:条目|文字]]` 形式的互链由 `.vitepress/plugins/wikilinker.ts` 解析（`interwikiMap` 支持 Wikipedia / Qiuwen / BaiduBaike / CambridgeDict / BingSearch / GitHub，GitHub 的 `owner/repo` 直接拼成 `https://github.com/owner/repo`），在 `markdown.config(md)` 里 `md.use(interwiki)` 注册。`|文字` 与 `:文字` 两种 display 写法都可用，且全部前缀都可省略；省略时链接文字就是 `条目` 部分。`.m3e-interwiki` 用 `--md-sys-color-primary` 上色，`data-interwiki` 决定前面的 Material Symbols 图标（`public` / `menu_book` / `travel_explore` / `code`），hover / focus / press 都有 state layer（`.vitepress/theme/styles/links.css`）。
 - 其余正文外链由 `.vitepress/plugins/link-decorator.ts` 装饰：左侧是装着站点 Favicon 的 `<m3e-avatar>`，右侧是 `arrow_outward` 的 `<m3e-icon>`，并带 `data-link-preview`。VitePress 自带的 `externalLinkIcon` 因此关闭。
 - Favicon 统一由 `.vitepress/plugins/favicon.ts` 生成候选链：目标页 `<link rel="icon">`（来自 `link-summaries.json` 的 `favicon`）→ `https://<host>/favicon.ico` → `https://icons.duckduckgo.com/ip3/<host>.ico`；不使用 Google `s2/favicons`。正文里 `<img>` 的后续候选写在 `data-favicon-fallbacks`，由 `.vitepress/theme/utils/installLinkFavicons.ts` 在资源失败时依次尝试，全部失败则隐藏头像；悬停卡片 `LinkPreview.vue` 用同一套候选链。
-- 悬停后 `theme/components/LinkPreview.vue` 用 `m3e-floating-panel` + `m3e-card` 弹出摘要卡片：标题、简介、社交预览图（`og:image` / `twitter:image`，有才显示）、来源和「前往」`m3e-button`，loading / error 状态也在。互链和外链共用这张卡（都带 `data-link-preview`）；loading 时用 `m3e-linear-progress-indicator variant="wavy" mode="indeterminate"` 的 M3E 波浪进度条。社交预览图放在 `m3e-skeleton animation="wave"` 里，图片 `load` 前显示 M3E 的 wave 骨架，加载后淡出；图片和 `m3e-skeleton` 的圆角统一用 `--md-sys-shape-corner-large`。
+- 悬停后 `theme/components/LinkPreview.vue` 用 `m3e-floating-panel` + `m3e-card` 弹出摘要卡片：标题、简介、社交预览图（`og:image` / `twitter:image`，有才显示）、来源、「前往」`m3e-button`，loading / error 状态也在。来源行把 Favicon、站点名和链接 URL（`m3e-link-preview__url`）放在同一行，URL 用 `·` 分隔并优先截断；底部操作区只留关闭和「前往」。互链和外链共用这张卡（都带 `data-link-preview`）；loading 时用 `m3e-linear-progress-indicator variant="wavy" mode="indeterminate"` 的 M3E 波浪进度条。社交预览图加载前由 `m3e-loading-indicator variant="contained"` 覆盖，加载完成后移除；图片、加载指示器和卡片圆角统一用 `--md-sys-shape-corner-large`。
 - 摘要只来自目标网页自己的 `<meta>`：`og:title` / `twitter:title` / `<title>`、`og:description` / `twitter:description` / `description`、`og:image` / `twitter:image`、`og:site_name`、`og:type` 以及 `<link rel="icon">`。没有 AI 摘要，没有编造字段。
+- 摘要的 `favicon` 只存页面自己声明的 `<link rel="icon">`，没有声明时退回 `https://<host>/favicon.ico`；`scripts/generate-link-summary.ts` 还会把旧缓存里残留的 Google s2 地址改写掉。
 - 开发服务器下由 Vite 插件提供的 REST 接口 `GET /api/link-summary?url=<URL>` 现场读取并解析；纯静态构建在 `pnpm build` 前运行 `pnpm link:summary`（`scripts/generate-link-summary.ts`）预取到 `docs/public/link-summaries.json`（缓存 `.vitepress/link-summary-cache.json`）。抓取失败会记入 `failures`，不阻塞构建。
 
 ### 阅读进度与回到顶部
 
 - `components/ReadingProgress.vue` 在 sticky 页眉最下缘（`position: absolute; inset-block-end: -1px`）放一条 `m3e-linear-progress-indicator variant="flat"`；`value` 用 `scrollY / (scrollHeight - innerHeight) * 100` 计算，滚动 / 缩放 / 路由切换时用 rAF 节流更新，并用每帧 `displayed += delta * 0.18` 的插值缓动到目标值（`prefers-reduced-motion` 时直接对齐）。不改变页眉高度。
-- `components/BackToTop.vue` 在右下角放一个 `m3e-fab size="small"`（`arrow_upward`）；滚动超过 320px 后出现，点击 `window.scrollTo({ top: 0, behavior: "smooth" })` 并尊重 `prefers-reduced-motion`。移动端为底部导航留出 80px。
+- `components/BackToTop.vue` 在右下角放一个 `m3e-icon-button`（`arrow_upward`），外圈是 `m3e-circular-progress-indicator variant="wavy"` 的阅读进度环；滚动超过 320px 后出现，点击 `window.scrollTo({ top: 0, behavior: "smooth" })` 并尊重 `prefers-reduced-motion`。移动端为底部导航留出 80px。环的 `--m3e-circular-wavy-progress-indicator-amplitude` 静止时为 `0px`，只有正在滚动（`useReadingProgress` 的 `scrolling`，停止 420ms 后复位）才切回 `1.6px`，所以停在页面上时不会自己抖动。
 - `theme.css` 的 `html { scroll-behavior: smooth }` 让锚点跳转和页面内滚动平滑；`prefers-reduced-motion: reduce` 的全局块会把它改回 `auto`。
 - 平滑滚动时 VitePress 的大纲 scroll spy 会短暂点亮途经的每个标题（marker 来回摆两次）。`utils/installOutlineScrollLock.ts` 在点击同页锚点时给大纲加 `m3e-outline--locked`、给目标链接加 `m3e-outline-link--target`，由 `theme.css` 把高亮和 marker 固定在点击的目标上；不改动 VitePress 自己的 `.active` 状态。页面滚动停止约 140ms 后（或滚轮 / 触摸 / 按键 / 指针按下时）自动解锁，交还给 scroll spy。
 
@@ -648,6 +649,7 @@ Fontsource 的引入位于 `.vitepress/theme/index.ts`。更新引入语句以�
 
 - Hero 文案、两个 CTA 按钮和右侧三个卡片：`.vitepress/config.ts` 中的 `m3eConfig.home.hero`
 - 文章数量：`m3eConfig.home.latest.limit`
+- “最近更新”的 `.post-grid` 用 `align-items: start`，`PostCard` 不再 `block-size: 100%`：两列卡片底部对不齐时保持自然高度，不强行撑开。区块标题 `h2` 与 eyebrow 的间距统一为 16px（`--md-sys-measurement-space200`）。
 - Latest/About 区块标题和操作按钮：`m3eConfig.home.latest` / `m3eConfig.home.about`
 - About 简介：`<ProfileCard compact />`，数据来自 `m3eConfig.profile`
 - 一言数据：`m3eConfig.oneLiner.source`，默认 `docs/public/one-liners.json`；组件会请求这个本地文件，并保留内置兜底。没有外部 quote API。
@@ -695,6 +697,8 @@ footer: {
 
 - 插件变量：`--vp-blog-card-*`、`--vp-blog-tag-*`、`--vp-blog-accent`
 - 类名：`.vp-blog-list`、`.vp-blog-card`、`.vp-blog-browse`、`.vp-blog-byline`、`.vp-blog-post-nav`
+- “全部文章”卡片沿用首页 `PostCard` 的样式：`surface-container-low` 填充、16:9 满幅封面（`.vp-blog-card__image img` 显式重置 `.vp-doc img` 的 `margin` 与圆角，所以不再出现灰边或裁切）、20px 内边距、分类 chip；置顶卡片用首页 featured 的 `large-increased` 圆角与 21:9 封面。
+- 列表是 CSS 多列瀑布流（`column-count: 3`，≤1180px 两列，≤720px 单列）。纵向间距来自每张卡片的 `margin-block-end: var(--md-sys-measurement-space250)`，横向间距是 `column-gap` 的同值 token，因此纵横间距统一为 20px；`.vp-blog-list` 与 `.vp-blog-pinned` 的 `margin-block` 归零，避免和卡片间距叠加。
 
 新旧文章组件的 DOM 由插件负责。可以重新设计视觉样式，但不能在不 fork 插件的情况下用 Vue 组件替换它。“全部文章”链接同样来自插件。
 
