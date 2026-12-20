@@ -111,10 +111,10 @@ markdown: {
 ```wikitext
 [[Wikipedia:Topic]]
 [[Wikipedia:Topic|DisplayName]]
-[[Qiuwen:Topic:DisplayName]] （求闻百科）
+[[Qiuwen:Topic|DisplayName]] （求闻百科）
 [[BaiduBaike:Topic|DisplayName]]
 [[CambridgeDict:Word|Translation]]
-[[BingSearch:Keyword:DisplayName]]
+[[BingSearch:Keyword|DisplayName]]
 [[GitHub:owner/repo]]
-[[GitHub:owner/repo:DisplayName]]
+[[GitHub:owner/repo|DisplayName]]
 ```

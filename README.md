@@ -624,7 +624,7 @@ VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使
 
 ### 互链与外部链接摘要
 
-- `[[Wikipedia:条目]]` / `[[Wikipedia:条目|文字]]` 形式的互链由 `.vitepress/plugins/wikilinker.ts` 解析（`interwikiMap` 支持 Wikipedia / Qiuwen / BaiduBaike / CambridgeDict / BingSearch / GitHub，GitHub 的 `owner/repo` 直接拼成 `https://github.com/owner/repo`），在 `markdown.config(md)` 里 `md.use(interwiki)` 注册。`|文字` 与 `:文字` 两种 display 写法都可用，且全部前缀都可省略；省略时链接文字就是 `条目` 部分。`.m3e-interwiki` 用 `--md-sys-color-primary` 上色，`data-interwiki` 决定前面的 Material Symbols 图标（`public` / `menu_book` / `travel_explore` / `code`），hover / focus / press 都有 state layer（`.vitepress/theme/styles/links.css`）。
+- `[[Wikipedia:条目]]` / `[[Wikipedia:条目|文字]]` 形式的互链由 `.vitepress/plugins/wikilinker.ts` 解析（`interwikiMap` 支持 Wikipedia / Qiuwen / BaiduBaike / CambridgeDict / BingSearch / GitHub，GitHub 的 `owner/repo` 直接拼成 `https://github.com/owner/repo`），在 `markdown.config(md)` 里 `md.use(interwiki)` 注册。`|文字` 与 `:文字` 两种 display 写法都可用，且全部前缀都可省略；省略时链接文字就是 `条目` 部分。文档示例统一使用 `|文字` 写法（`[[Qiuwen:Topic|DisplayName]]`、`[[BingSearch:Keyword|DisplayName]]`、`[[GitHub:owner/repo|DisplayName]]`）。`.m3e-interwiki` 用 `--md-sys-color-primary` 上色，`data-interwiki` 决定前面的 Material Symbols 图标（`public` / `menu_book` / `travel_explore` / `code`），hover / focus / press 都有 state layer（`.vitepress/theme/styles/links.css`）。
 - 其余正文外链由 `.vitepress/plugins/link-decorator.ts` 装饰：左侧是装着站点 Favicon 的 `<m3e-avatar>`，右侧是 `arrow_outward` 的 `<m3e-icon>`，并带 `data-link-preview`。VitePress 自带的 `externalLinkIcon` 因此关闭。
 - Favicon 统一由 `.vitepress/plugins/favicon.ts` 生成候选链：目标页 `<link rel="icon">`（来自 `link-summaries.json` 的 `favicon`）→ `https://<host>/favicon.ico` → `https://icons.duckduckgo.com/ip3/<host>.ico`；不使用 Google `s2/favicons`。正文里 `<img>` 的后续候选写在 `data-favicon-fallbacks`，由 `.vitepress/theme/utils/installLinkFavicons.ts` 在资源失败时依次尝试，全部失败则隐藏头像；悬停卡片 `LinkPreview.vue` 用同一套候选链。
 - 悬停后 `theme/components/LinkPreview.vue` 用 `m3e-floating-panel` + `m3e-card` 弹出摘要卡片：标题、简介、社交预览图（`og:image` / `twitter:image`，有才显示）、来源、纯图标「前往」按钮，loading / error 状态也在。来源行把 Favicon、站点名和链接 URL（`m3e-link-preview__url`）放在同一行，URL 用 `·` 分隔并优先截断；底部操作区只留关闭按钮和前往按钮。前往按钮是 `m3e-icon-button variant="filled" size="small"`，图标为向右的 `arrow_forward`，不带文字，`aria-label="前往 <host>"`、`title="前往"`，仍通过 `href` / `target="_blank"` / `rel="noopener noreferrer"` 打开链接并在点击后关闭卡片。互链和外链共用这张卡（都带 `data-link-preview`）；loading 时用 `m3e-linear-progress-indicator variant="wavy" mode="indeterminate"` 的 M3E 波浪进度条。社交预览图加载前由 `m3e-loading-indicator variant="contained"` 覆盖，加载完成后移除；图片、加载指示器和卡片圆角统一用 `--md-sys-shape-corner-large`。
@@ -741,6 +741,7 @@ pnpm preview --port 4173
 - 首页“最近更新”是 CSS 多列瀑布流（`column-count: 3` / `break-inside: avoid`），Hero 与区块标题之间有独立留白
 - callout 正文/链接按变体使用 on-container 颜色，`.custom-block` 宿主多余边框与内边距被重置
 - 许可证图标包裹层 Hug 内容，不再固定 48px 宽
+- 文档里的 Wikilink 模板示例统一使用 `|DisplayName` 写法
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
 - CSS `@font-face` 声明了 Google Sans Flex Variable、Noto Sans SC Variable 和 Material Symbols，且**没有 Inter**

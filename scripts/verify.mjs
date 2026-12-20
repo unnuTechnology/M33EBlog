@@ -762,6 +762,26 @@ check(
     /\.license-card__cc-icon\s*\{[^}]*flex:\s*none/s.test(cssSource) &&
     /\.license-card__icon\s*\{[^}]*background:\s*transparent/s.test(cssSource),
 );
+check(
+  "the wikilink template example uses the |display form for every prefix",
+  [
+    "[[Qiuwen:Topic|DisplayName]]",
+    "[[BingSearch:Keyword|DisplayName]]",
+    "[[GitHub:owner/repo|DisplayName]]",
+  ].every((example) =>
+    readFileSync(join(root, "docs/blog/markdown-and-math.md"), "utf8").includes(
+      example,
+    ),
+  ) &&
+    !readFileSync(
+      join(root, "docs/blog/markdown-and-math.md"),
+      "utf8",
+    ).includes("[[Qiuwen:Topic:DisplayName]]") &&
+    !readFileSync(
+      join(root, "docs/blog/markdown-and-math.md"),
+      "utf8",
+    ).includes("[[GitHub:owner/repo:DisplayName]]"),
+);
 
 check(
   "hero and about backgrounds are randomised per render",
