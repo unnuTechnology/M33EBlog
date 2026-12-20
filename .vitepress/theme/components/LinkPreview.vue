@@ -577,18 +577,19 @@ watch(
         >
           <m3e-icon name="close"></m3e-icon>
         </m3e-icon-button>
-        <m3e-button
+        <m3e-icon-button
           class="m3e-link-preview__jump"
           variant="filled"
           size="small"
           :href="url"
           target="_blank"
           rel="noopener noreferrer"
+          :aria-label="`前往 ${host || url}`"
+          title="前往"
           @click="dismiss"
         >
-          前往
-          <m3e-icon slot="trailing-icon" name="arrow_outward"></m3e-icon>
-        </m3e-button>
+          <m3e-icon name="arrow_forward"></m3e-icon>
+        </m3e-icon-button>
       </div>
     </m3e-card>
   </m3e-floating-panel>

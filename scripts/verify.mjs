@@ -324,6 +324,18 @@ check(
     ),
 );
 check(
+  "the preview jump action is a pure arrow_forward icon button without text",
+  /<m3e-icon-button[\s\S]*?class="m3e-link-preview__jump"[\s\S]*?<m3e-icon name="arrow_forward">/.test(
+    linkPreviewSource,
+  ) &&
+    linkPreviewSource.includes(":aria-label=\"`前往 ${host || url}`\"") &&
+    linkPreviewSource.includes('title="前往"') &&
+    /<m3e-icon-button[\s\S]*?class="m3e-link-preview__jump"[\s\S]*?>\s*<m3e-icon name="arrow_forward"><\/m3e-icon>\s*<\/m3e-icon-button>/.test(
+      linkPreviewSource,
+    ) &&
+    !/<m3e-button[\s\S]{0,300}?m3e-link-preview__jump/.test(linkPreviewSource),
+);
+check(
   "the preview panel is clamped inside the viewport on narrow screens",
   linkPreviewSource.includes("VIEWPORT_MARGIN = 16") &&
     linkPreviewSource.includes("function clampPanel()") &&
