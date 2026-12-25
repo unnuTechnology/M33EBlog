@@ -768,6 +768,36 @@ check(
     packageJson.scripts?.theme === "tsx scripts/generate-fallback-theme.mjs",
 );
 
+const giscusGeneratorSource = readFileSync(
+  join(root, "scripts/generate-fallback-theme.mjs"),
+  "utf8",
+);
+check(
+  "the Giscus palette uses matched Material role pairs",
+  giscusGeneratorSource.includes('["--color-fg-default", "on_surface"]') &&
+    giscusGeneratorSource.includes('["--color-border-default", "outline_variant"]') &&
+    giscusGeneratorSource.includes('["--color-prettylights-syntax-string", "primary"]') &&
+    giscusGeneratorSource.includes('["--color-prettylights-syntax-variable", "secondary"]') &&
+    !giscusGeneratorSource.includes('["--color-fg-default", "on_background"]'),
+);
+
+check(
+  "the Giscus theme defines its utility aliases and per-scheme files",
+  read("giscus-theme.css").includes(
+    "--color-text-secondary: var(--color-fg-muted);",
+  ) &&
+    read("giscus-theme.css").includes("--color-text-primary: var(--color-fg-default);") &&
+    existsSync(join(root, "docs/public/giscus-theme-light.css")) &&
+    existsSync(join(root, "docs/public/giscus-theme-dark.css")) &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/Giscus.vue"),
+      "utf8",
+    ).includes("isDark") &&
+    readFileSync(join(root, ".vitepress/config.ts"), "utf8").includes(
+      "Access-Control-Allow-Origin",
+    ),
+);
+
 check(
   "the licence card uses Creative Commons icons and tighter spacing",
   existsSync(join(root, ".vitepress/theme/components/LicenseCard.vue")) &&

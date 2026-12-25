@@ -640,6 +640,10 @@ VitePress 的 `::: tip` / `::: warning` / `::: danger` / `::: details` 容器使
 - `theme.css` 的 `html { scroll-behavior: smooth }` 让锚点跳转和页面内滚动平滑；`prefers-reduced-motion: reduce` 的全局块会把它改回 `auto`。
 - 平滑滚动时 VitePress 的大纲 scroll spy 会短暂点亮途经的每个标题（marker 来回摆两次）。`utils/installOutlineScrollLock.ts` 在点击同页锚点时给大纲加 `m3e-outline--locked`、给目标链接加 `m3e-outline-link--target`，由 `theme.css` 把高亮和 marker 固定在点击的目标上；不改动 VitePress 自己的 `.active` 状态。页面滚动停止约 140ms 后（或滚轮 / 触摸 / 按键 / 指针按下时）自动解锁，交还给 scroll spy。
 
+### Giscus 评论
+
+`components/Giscus.vue` 在配置了 `giscus.repo` / `repoId` / `category` / `categoryId` 时挂载 giscus.app 的 client script。主题由 `scripts/generate-fallback-theme.mjs` 从同一套 Material scheme 生成：`docs/public/giscus-theme.css` 是 `prefers-color-scheme` 兜底，`giscus-theme-light.css` / `giscus-theme-dark.css` 是固定配色文件，由 `useData().isDark` 选择（并用 giscus 的 `postMessage` `setConfig.theme` 跟随页面手动切换）。调色板只用 Material 官方配对的 color roles：`on-surface` / `on-surface-variant` 作文本、`outline-variant` 作普通边框，container 只做填充不做文字色；同时补齐 Giscus utility class 依赖的 `--color-text-*`、`--color-bg-*`、`--color-border-*` 别名，避免它们回退成继承的高对比正文色。VitePress 的 dev / preview server 对 `giscus-theme*.css` 放开 `Access-Control-Allow-Origin: *`，让跨域 iframe 能读到主题。
+
 ### 内容宽度
 
 文档布局使用比 VitePress 默认更窄的边距和更宽的正文列：
