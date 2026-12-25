@@ -208,6 +208,12 @@ check(
   math.includes("catppuccin-mocha") && math.includes("#1e1e2e"),
 );
 check(
+  "mobile fenced code blocks stay inside the page gutter",
+  /\.vp-doc div\[class\*="language-"\],\s*\.vp-block\s*\{[^}]*margin-inline:\s*0/s.test(
+    cssSource,
+  ),
+);
+check(
   "interwiki links are marked with data-interwiki for every prefix",
   math.includes('class="m3e-interwiki"') &&
     [

@@ -821,6 +821,15 @@ body > .VPLocalSearchBox .excerpt mark {
   box-shadow: none;
 }
 
+/* VitePress gives fenced blocks `margin: 1rem -1.5rem` below 40rem, which
+   overhangs the 20px page gutter (the block starts at -4px and ends 24px
+   short on the right). Keep blocks inside the reading column at every
+   width, like every other block-level element. */
+.vp-doc div[class*="language-"],
+.vp-block {
+  margin-inline: 0;
+}
+
 .vp-doc div[class*="language-"] pre,
 .vp-doc div[class*="language-"] code {
   max-inline-size: 100%;

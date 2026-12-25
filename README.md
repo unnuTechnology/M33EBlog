@@ -592,7 +592,7 @@ const m3eTheme = {
 
 ### 代码块
 
-`.vitepress/config.ts` 中把 `markdown.theme` 设为 Shiki 的 `catppuccin-mocha`。代码块外框的官方 Mocha 颜色值以 `--m3e-code-*` 的形式放在 `theme.css` 中（这是唯一的非 M3 颜色常量，因为语法主题是外部调色板）。
+`.vitepress/config.ts` 中把 `markdown.theme` 设为 Shiki 的 `catppuccin-mocha`。代码块外框的官方 Mocha 颜色值以 `--m3e-code-*` 的形式放在 `theme.css` 中（这是唯一的非 M3 颜色常量，因为语法主题是外部调色板）。VitePress 在 40rem 以下给代码块加 `margin: 1rem -1.5rem`，会把块推到 20px 页距之外（左边 -4px、右边少 24px）；`theme.css` 用 `margin-inline: 0` 把 `div[class*="language-"]` 和 `.vp-block` 拉回正文列。
 
 ### GFM alerts
 
