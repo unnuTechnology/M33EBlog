@@ -222,7 +222,9 @@ check(
 check(
   "GitHub wikilinks use owner/repo and fall back to the content as the label",
   math.includes('href="https://github.com/unnuTechnology/M33EBlog"') &&
-    /data-interwiki="GitHub"[^>]*>unnuTechnology\/M33EBlog</.test(math),
+    /data-interwiki="GitHub"[^>]*><span class="m3e-link__label">unnuTechnology\/M33EBlog</.test(
+      math,
+    ),
 );
 check(
   "interwiki styling uses the primary token, a Material Symbols glyph and a state layer",
@@ -232,6 +234,17 @@ check(
       cssSource.includes(`content: "${name}"`),
     ) &&
     cssSource.includes("a.m3e-interwiki::after"),
+);
+check(
+  "interwiki links get the trailing arrow_outward icon like external links",
+  /class="m3e-interwiki"[^>]*><span class="m3e-link__label">[^<]+<\/span><m3e-icon class="m3e-link__arrow" name="arrow_outward" aria-hidden="true">/.test(
+    math,
+  ) &&
+    readFileSync(
+      join(root, ".vitepress/plugins/wikilinker.ts"),
+      "utf8",
+    ).includes("m3e-link__arrow") &&
+    cssSource.includes("a.m3e-interwiki .m3e-link__arrow"),
 );
 check(
   "external links are decorated with favicon + arrow_outward + data-link-preview",
